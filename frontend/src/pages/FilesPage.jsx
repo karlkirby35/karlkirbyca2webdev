@@ -105,7 +105,7 @@ export default function FilesPage() {
           variant={starredOnly ? "outline" : "secondary"}
           onClick={() => setStarredOnly(false)}
         >
-          All
+          Alll
         </Button>
         <Button
           variant={starredOnly ? "secondary" : "outline"}
@@ -117,10 +117,10 @@ export default function FilesPage() {
       </div>
 
       {actionError && (
-  <p role="alert" className="mb-4 text-destructive">
-    {actionError}
-  </p>
-)}
+        <p role="alert" className="mb-4 text-destructive">
+          {actionError}
+        </p>
+      )}
 
       <div className="grid gap-4 md:grid-cols-[1fr_18rem]">
         <div>
