@@ -23,9 +23,8 @@ app.use(cors({ origin: config.CORS_ORIGIN }));
 app.use(express.json());
 
 // Health check. Also checks that the API can reach the database.
-app.get("/health", async (_req, res) => {
-  await pool.query("SELECT 1");
-  res.json({ status: "ok" });
+app.get("/health", (req, res) => {
+  res.status(500).send("broken");
 });
 
 app.use("/api/auth", authRoutes);
