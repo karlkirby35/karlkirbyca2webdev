@@ -7,6 +7,9 @@ const apiUrl = process.env.API_URL ?? "http://localhost:3000";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+build: {
+  outDir: "../backend/dist",
+},
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "./src"),
