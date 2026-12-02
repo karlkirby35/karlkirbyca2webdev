@@ -1,5 +1,8 @@
 import * as filesService from "../services/files.service.js";
 import { HttpError } from "../utils/httpError.js";
+import { trace } from "@opentelemetry/api";
+
+const tracer = trace.getTracer("dropbox-api");
 
 // GET /api/files?q=...&starred=true
 export async function listFiles(req, res) {
@@ -16,20 +19,30 @@ export async function uploadFiles(req, res) {
     throw new HttpError(400, "Choose at least one file to upload");
   }
 
-  const files = await filesService.addFiles(req.user.internalId, req.files);
+  const uploadedFiles = await tracer.startActiveSpan(
+    "process file upload",
+    async (span) => {
+      span.setAttribute("files.count", req.files.length);
 
-  //file id identifies uploaded file
-  //file count tells how many files were uploaded
-  //req.log.info associates the log with request
+      try {
+        return await filesService.addFiles(req.user.internalId, req.files);
+      } finally {
+        span.end();
+      }
+    },
+  );
+
   req.log.info(
     {
-      file_ids: files.map((file) => file.id),
-      file_count: files.length,
+      file_ids: uploadedFiles.map((file) => file.id),
+      file_count: uploadedFiles.length,
     },
     "Files uploaded successfully",
   );
 
-  res.status(201).json(files);
+  trace.getActiveSpan()?.setAttribute("file.id", uploadedFiles[0].id);
+
+  res.status(201).json(uploadedFiles);
 }
 
 // PATCH /api/files/:id
