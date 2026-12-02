@@ -8,10 +8,15 @@ import storageRoutes from "./routes/storage.routes.js";
 import filesRoutes from "./routes/files.routes.js";
 import { pinoHttp } from "pino-http";
 import { logger } from "../logger.js";
+import { trace } from "@opentelemetry/api";
 import {
   unknownEndpoint,
   errorHandler,
 } from "./middleware/error.middleware.js";
+
+// Creates the app's own spans, as well as the ones OpenTelemetry makes for
+// Express and MySQL
+const tracer = trace.getTracer("dropbox-api");
 
 const app = express();
 
