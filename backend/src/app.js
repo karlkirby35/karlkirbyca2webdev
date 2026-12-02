@@ -6,12 +6,34 @@ import { pool } from "./db.js";
 import authRoutes from "./routes/auth.routes.js";
 import storageRoutes from "./routes/storage.routes.js";
 import filesRoutes from "./routes/files.routes.js";
+import { pinoHttp } from "pino-http";
+import { logger } from "../logger.js";
 import {
   unknownEndpoint,
   errorHandler,
 } from "./middleware/error.middleware.js";
 
 const app = express();
+
+// Logs one line for every request, once its response has been sent
+app.use(
+  pinoHttp({
+    logger,
+    customLogLevel: (req, res, err) => {
+      if (err || res.statusCode >= 500) return "error";
+      if (res.statusCode >= 400) return "warn";
+      return "info";
+    },
+    customSuccessMessage: (req, res) =>
+      `${req.method} ${req.url.split("?")[0]} ${res.statusCode}`,
+    customErrorMessage: (req, res) =>
+      `${req.method} ${req.url.split("?")[0]} ${res.statusCode}`,
+    serializers: {
+      req: (req) => ({ method: req.method, path: req.url.split("?")[0] }),
+      res: (res) => ({ status_code: res.statusCode }),
+    },
+  }),
+);
 
 // Security middleware
 app.use(helmet());

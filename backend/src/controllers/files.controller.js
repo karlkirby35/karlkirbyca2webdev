@@ -17,6 +17,18 @@ export async function uploadFiles(req, res) {
   }
 
   const files = await filesService.addFiles(req.user.internalId, req.files);
+
+  //file id identifies uploaded file
+  //file count tells how many files were uploaded
+  //req.log.info associates the log with request
+  req.log.info(
+    {
+      file_ids: files.map((file) => file.id),
+      file_count: files.length,
+    },
+    "Files uploaded successfully",
+  );
+
   res.status(201).json(files);
 }
 
