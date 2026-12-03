@@ -1,8 +1,17 @@
 import * as filesService from "../services/files.service.js";
 import { HttpError } from "../utils/httpError.js";
-import { trace } from "@opentelemetry/api";
+import { metrics, trace } from "@opentelemetry/api";
 
 const tracer = trace.getTracer("dropbox-api");
+
+// Creates the app's own metrics
+const meter = metrics.getMeter("dropbox-api");
+const filesUploaded = meter.createCounter("files.uploaded", {
+  description: "Files uploaded",
+});
+
+// Initialise the counter
+filesUploaded.add(0);
 
 // GET /api/files?q=...&starred=true
 export async function listFiles(req, res) {
@@ -31,6 +40,8 @@ export async function uploadFiles(req, res) {
       }
     },
   );
+
+  filesUploaded.add(uploadedFiles.length);
 
   req.log.info(
     {
