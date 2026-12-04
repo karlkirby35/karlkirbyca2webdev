@@ -7,6 +7,8 @@ const apiUrl = process.env.API_URL ?? "http://localhost:8000";
 process.env.DB_NAME = "app_test";
 process.env.UPLOAD_DIR = "./uploads-test";
 process.env.MAX_UPLOAD_MB = "5";
+// Normal tests make repeated requests, so give them a higher rate limit.
+process.env.AUTH_RATE_LIMIT = "1000";
 
 export default defineConfig({
   plugins: [react()],

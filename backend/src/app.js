@@ -20,6 +20,8 @@ const tracer = trace.getTracer("dropbox-api");
 
 const app = express();
 
+app.set("trust proxy", Number(process.env.TRUST_PROXY) || 0);
+
 // Logs one line for every request, once its response has been sent
 app.use(
   pinoHttp({
