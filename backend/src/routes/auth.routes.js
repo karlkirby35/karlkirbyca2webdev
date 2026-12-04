@@ -2,6 +2,10 @@ import { Router } from "express";
 import * as authController from "../controllers/auth.controller.js";
 import { validate } from "../middleware/validate.middleware.js";
 import { requireAuth } from "../middleware/auth.middleware.js";
+import {
+  loginRateLimit,
+  registerRateLimit,
+} from "../middleware/rateLimit.middleware.js";
 import { upload } from "../services/storage.service.js";
 import {
   registerSchema,
@@ -12,8 +16,19 @@ import {
 
 const router = Router();
 
-router.post("/register", validate(registerSchema), authController.register);
-router.post("/login", validate(loginSchema), authController.login);
+router.post(
+  "/register",
+  registerRateLimit,
+  validate(registerSchema),
+  authController.register,
+);
+
+router.post(
+  "/login",
+  loginRateLimit,
+  validate(loginSchema),
+  authController.login,
+);
 
 // These need a logged in user, so they use requireAuth
 router.get("/me", requireAuth, authController.getMe);
